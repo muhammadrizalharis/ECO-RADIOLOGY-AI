@@ -1,0 +1,38 @@
+{% extends "dasar.html" %}
+{% block judul %}Pengguna{% endblock %}
+{% macro pilih_peran(terpilih) %}
+<select name="role">{% for role in roles %}<option {{ "selected" if role == terpilih }}>{{ role.value }}</option>{% endfor %}</select>
+{% endmacro %}
+{% block isi %}
+<h1>Pengguna</h1>
+<section id="sandi" class="kartu baru" role="status" hidden>
+  <h2>Kata sandi sementara</h2>
+  <p>Untuk <b data-isi="username"></b>: <code data-isi="password"></code></p>
+  <p>Sampaikan langsung kepada pemiliknya. Kata sandi ini hanya ditampilkan sekali dan harus diganti saat pertama masuk.</p>
+  <a class="tombol tipis" href="/kelola/pengguna">Selesai</a>
+</section>
+<form class="kartu saring" method="post" data-api="/api/manage/users" data-tampilkan="#sandi">
+  {{ alat.galat() }}
+  <label>Nama pengguna <input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]+" autocomplete="off" title="Huruf, angka, titik, garis bawah, atau tanda hubung"></label>
+  <label>Nama lengkap (karangan) <input name="name" required maxlength="60" autocomplete="off"></label>
+  <label>Peran {{ pilih_peran("petugas") }}</label>
+  <label>Rumah sakit
+    <select name="hospital_id" data-angka>{% for hospital in hospitals %}<option value="{{ hospital.id }}">{{ hospital.name }}</option>{% endfor %}</select></label>
+  <button type="submit">Tambah pengguna</button>
+</form>
+<ul class="kisi">
+  {% for person in users %}
+  <li class="kartu">
+    <b>{{ person.name }}</b> <small>{{ person.username }} · {{ person.hospital.name }}</small>
+    {% if person.temporary_password %}{{ alat.status("sandi sementara") }}{% endif %}
+    <form method="post" data-api="/api/manage/users/{{ person.id }}" data-metode="PUT">
+      {{ alat.galat() }}
+      <label>Peran {{ pilih_peran(person.role) }}</label>
+      <label class="pilihan"><input type="checkbox" name="active" {{ "checked" if person.active }}> Aktif</label>
+      <button type="submit" class="tipis" aria-label="Simpan {{ person.username }}">Simpan</button>
+    </form>
+    <form method="post" data-api="/api/manage/users/{{ person.id }}/password" data-tampilkan="#sandi" data-tanya="Buat kata sandi baru untuk {{ person.username }}? Semua sesinya berakhir.">
+      {{ alat.galat() }}<button type="submit" class="tipis" aria-label="Setel ulang sandi {{ person.username }}">Setel ulang sandi</button></form></li>
+  {% endfor %}
+</ul>
+{% endblock %}

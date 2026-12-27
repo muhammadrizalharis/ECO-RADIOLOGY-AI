@@ -1,0 +1,49 @@
+{% extends "dasar.html" %}
+{% block judul %}Pemeriksaan #{{ exam.id }}{% endblock %}
+{% block skrip %}<script type="module" src="/static/penampil.js"></script>{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <h1>Pemeriksaan #{{ exam.id }}</h1>
+  {{ alat.status("sudah dibaca" if exam.readings else "menunggu bacaan") }}
+</div>
+<div class="rinci">
+  {{ alat.penampil(exam, source) }}
+  <div>
+    <section class="kartu"><h2>Data pemeriksaan</h2>{{ alat.info(exam) }}</section>
+    <section class="kartu"><h2>Bacaan dokter</h2>
+      {{ alat.bacaan(exam) }}
+      {% if user.role == "dokter" %}
+      <form method="post" data-api="/api/exams/{{ exam.id }}/readings">
+        <h3>{{ "Tulis perbaikan" if exam.readings else "Tulis bacaan" }}</h3>
+        {{ alat.galat() }}
+        <label>Temuan <textarea name="findings" rows="4" required minlength="3" maxlength="2000"></textarea></label>
+        <label>Kesan <textarea name="impression" rows="2" required minlength="3" maxlength="2000"></textarea></label>
+        <button type="submit">Simpan bacaan</button>
+      </form>
+      {% endif %}
+    </section>
+    <section class="kartu"><h2>Kartu persetujuan</h2>
+      <ul class="daftar">
+        {% for card in cards %}
+        <li><b>Kartu {{ card.id }}</b> {{ alat.status(card.status) }}
+          <small>Untuk {{ card.only_hospital.name if card.only_hospital else "rumah sakit mana pun" }} · sampai {{ card.expires_at|waktu }}</small>
+          {% if card.status == "berlaku" and user.role == "petugas" %}
+          <form method="post" data-api="/api/consents/{{ card.id }}/revoke" data-tanya="Cabut kartu {{ card.id }}? Rumah sakit rujukan langsung tidak bisa membukanya lagi.">
+            {{ alat.galat() }}<button type="submit" class="bahaya" aria-label="Cabut kartu {{ card.id }}">Cabut</button></form>
+          {% endif %}</li>
+        {% else %}<li class="kosong">Belum ada kartu. Rumah sakit lain belum bisa melihat pemeriksaan ini.</li>{% endfor %}
+      </ul>
+      {% if user.role == "petugas" %}<a class="tombol" href="/pemeriksaan/{{ exam.id }}/kartu">Buat kartu pasien</a>{% endif %}
+    </section>
+    <section class="kartu"><h2>Siapa yang membuka</h2>
+      <ul class="daftar">
+        {% for visit in visits %}
+        <li><b>{{ visit.user.name }}</b> {{ visit.action }}{% if visit.consent_id %} lewat kartu {{ visit.consent_id }}{% endif %}
+          <small>{{ visit.hospital.name }} · {{ visit.at|waktu }}</small></li>
+        {% endfor %}
+      </ul>
+      <p class="catatan">Tiga puluh catatan terakhir. Catatan ini tidak bisa diubah atau dihapus dari aplikasi.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

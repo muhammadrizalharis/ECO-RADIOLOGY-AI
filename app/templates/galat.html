@@ -1,0 +1,9 @@
+{% extends "dasar.html" %}
+{% block judul %}{{ title }}{% endblock %}
+{% block isi %}
+<section class="kartu sempit">
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="tombol" href="/">Kembali ke dasbor</a>
+</section>
+{% endblock %}

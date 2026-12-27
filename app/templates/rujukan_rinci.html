@@ -1,0 +1,14 @@
+{% extends "dasar.html" %}
+{% block judul %}Rujukan dari {{ exam.hospital.name }}{% endblock %}
+{% block skrip %}<script type="module" src="/static/penampil.js"></script>{% endblock %}
+{% block isi %}
+<h1>Rujukan dari {{ exam.hospital.name }}</h1>
+<p class="anak-judul">Persetujuan pasien berlaku sampai {{ expires_at|waktu }}. Kunjungan Anda ke halaman ini sudah tercatat.</p>
+<div class="rinci">
+  {{ alat.penampil(exam, source) }}
+  <div>
+    <section class="kartu"><h2>Data pemeriksaan</h2>{{ alat.info(exam) }}</section>
+    <section class="kartu"><h2>Bacaan dokter</h2>{{ alat.bacaan(exam) }}</section>
+  </div>
+</div>
+{% endblock %}

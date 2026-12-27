@@ -1,0 +1,35 @@
+{% extends "dasar.html" %}
+{% block judul %}Pemeriksaan{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <h1>Pemeriksaan</h1>
+  {% if user.role == "petugas" %}<a class="tombol" href="/pemeriksaan/baru">Buat pemeriksaan</a>{% endif %}
+</div>
+<form class="kartu saring" method="get">
+  <label>Nama pasien <input name="q" value="{{ q }}" maxlength="60" type="search"></label>
+  <label>Status
+    <select name="status">
+      {% for nilai, nama in [("", "Semua"), ("menunggu", "Menunggu bacaan"), ("selesai", "Sudah dibaca")] %}
+      <option value="{{ nilai }}" {{ "selected" if nilai == status }}>{{ nama }}</option>
+      {% endfor %}
+    </select></label>
+  <button type="submit">Cari</button>
+</form>
+<p role="status">{{ total }} pemeriksaan</p>
+<ul class="kisi">
+  {% for exam in rows %}
+  <li class="kartu"><a class="berpotret" href="/pemeriksaan/{{ exam.id }}">
+    <img src="/api/phantoms/{{ exam.anatomy }}/{{ exam.phantom }}.png" alt="" width="96" height="96" loading="lazy">
+    <span><b>#{{ exam.id }} {{ exam.patient_name }}</b>
+      <small>{{ bagian_tubuh[exam.anatomy].name }}<br>{{ exam.created_at|waktu }}</small>
+      {{ alat.status("sudah dibaca" if exam.readings else "menunggu bacaan") }}</span></a></li>
+  {% endfor %}
+</ul>
+{% if last > 1 %}
+<nav class="deret" aria-label="Halaman">
+  {% if hal > 1 %}<a class="tombol tipis" href="?{{ {'q': q, 'status': status, 'hal': hal - 1}|urlencode }}">Sebelumnya</a>{% endif %}
+  <span>Halaman {{ hal }} dari {{ last }}</span>
+  {% if hal < last %}<a class="tombol tipis" href="?{{ {'q': q, 'status': status, 'hal': hal + 1}|urlencode }}">Berikutnya</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

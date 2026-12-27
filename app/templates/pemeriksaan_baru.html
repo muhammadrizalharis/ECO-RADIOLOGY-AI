@@ -1,0 +1,23 @@
+{% extends "dasar.html" %}
+{% block judul %}Buat pemeriksaan{% endblock %}
+{% block isi %}
+<h1>Buat pemeriksaan</h1>
+<form class="kartu" method="post" data-api="/api/exams" data-lanjut="/pemeriksaan/{id}">
+  {{ alat.galat() }}
+  <fieldset>
+    <legend>Pilih citra buatan</legend>
+    <div class="phantom">
+      {% for anatomy, number in choices %}
+      <label><input type="radio" name="phantom" value="{{ number }}" data-anatomy="{{ anatomy }}" required {{ "checked" if loop.first }}>
+        <img src="/api/phantoms/{{ anatomy }}/{{ number }}.png" alt="" width="144" height="144">
+        <span>{{ anatomy|capitalize }} no. {{ number }}</span></label>
+      {% endfor %}
+    </div>
+    <a href="/pemeriksaan/baru">Tampilkan pilihan lain</a>
+  </fieldset>
+  <label>Keterangan (boleh kosong)
+    <input name="note" maxlength="200" placeholder="Misalnya: latihan membaca CT kepala"></label>
+  <p class="catatan">Nama dan umur pasien dibuat otomatis. Jangan menulis data orang sungguhan di keterangan.</p>
+  <button type="submit">Buat pemeriksaan</button>
+</form>
+{% endblock %}

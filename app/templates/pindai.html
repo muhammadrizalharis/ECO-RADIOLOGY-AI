@@ -1,0 +1,25 @@
+{% extends "dasar.html" %}
+{% block judul %}Pindai kode{% endblock %}
+{% block skrip %}<script type="module" src="/static/pindai.js"></script>{% endblock %}
+{% block isi %}
+<h1>Pindai kode pasien</h1>
+<div class="dua">
+  <form class="kartu" method="post" data-api="/api/referrals" data-lanjut="/rujukan/{id}">
+    {{ alat.galat() }}
+    <label>Kode pada kartu
+      <input class="kode" name="code" required maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ECO-XXXX-XXXX-XXXX-XXXX-XXXX" autofocus></label>
+    <p class="deret"><button type="submit">Buka pemeriksaan</button> <button type="button" class="tipis" data-kamera hidden>Pakai kamera</button></p>
+    <video muted playsinline hidden aria-label="Gambar dari kamera"></video>
+    <p class="catatan" data-tanpa-kamera>Peramban ini tidak bisa membaca QR dari kamera. Ketik kodenya, atau pakai pemindai USB yang mengetik sendiri.</p>
+  </form>
+  <section class="kartu">
+    <h2>Sebelum membuka</h2>
+    <ul>
+      <li>Buka hanya bila pasiennya datang ke rumah sakit Anda dan menyerahkan kartunya.</li>
+      <li>Nama Anda, rumah sakit, dan waktunya tercatat dan terlihat oleh rumah sakit asal.</li>
+      <li>Huruf besar atau kecil dan tanda hubung tidak berpengaruh.</li>
+      <li>Setelah 10 kode yang salah, Anda perlu menunggu 15 menit.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

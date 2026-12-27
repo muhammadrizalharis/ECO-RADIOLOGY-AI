@@ -1,0 +1,19 @@
+{% extends "dasar.html" %}
+{% block judul %}Rujukan{% endblock %}
+{% block isi %}
+<div class="kepala"><h1>Rujukan</h1><a class="tombol" href="/pindai">Pindai kode</a></div>
+<p class="anak-judul">Pemeriksaan rumah sakit lain yang pernah dibuka {{ user.hospital.name }} lewat kartu pasien.</p>
+<ul class="kisi">
+  {% for referral, exam in rows %}
+  <li class="kartu">
+    {% if referral.status == "berlaku" %}
+    <a href="/rujukan/{{ referral.id }}"><b>Rujukan {{ referral.id }}: {{ exam.patient_name }}</b></a>
+    <p><small>{{ bagian_tubuh[exam.anatomy].name }} dari {{ exam.hospital.name }}<br>Bisa dibuka sampai {{ referral.expires_at|waktu }}</small></p>
+    {% else %}
+    <b>Rujukan {{ referral.id }}</b>
+    <p><small>Dibuka pertama kali {{ referral.opened_at|waktu }}. Persetujuannya sudah dicabut atau berakhir, jadi datanya tidak ditampilkan lagi.</small></p>
+    {% endif %}
+    {{ alat.status(referral.status) }}</li>
+  {% else %}<li class="kosong">Belum ada. Pindai kode pada kartu pasien untuk memulai.</li>{% endfor %}
+</ul>
+{% endblock %}

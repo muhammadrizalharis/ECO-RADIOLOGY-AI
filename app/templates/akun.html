@@ -1,0 +1,30 @@
+{% extends "dasar.html" %}
+{% block judul %}Akun{% endblock %}
+{% block isi %}
+<h1>Akun</h1>
+{% if user.temporary_password %}
+<p class="galat">Anda masuk dengan kata sandi sementara. Ganti dulu sebelum memakai bagian lain.</p>
+{% endif %}
+<div class="dua">
+  <form class="kartu" method="post" data-api="/api/auth/password" data-lanjut="/">
+    <h2>Ganti kata sandi</h2>
+    {{ alat.galat() }}
+    <input type="text" name="username" value="{{ user.username }}" autocomplete="username" hidden>
+    <label>Kata sandi lama <input name="old" type="password" required maxlength="128" autocomplete="current-password"></label>
+    <label>Kata sandi baru (minimal 10 huruf) <input name="new" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+    <button type="submit">Ganti kata sandi</button>
+    <p class="catatan">Perangkat lain yang sedang masuk dengan akun ini akan keluar.</p>
+  </form>
+  <section class="kartu">
+    <h2>Data akun</h2>
+    <dl class="info">
+      <dt>Nama</dt><dd>{{ user.name }}</dd>
+      <dt>Nama pengguna</dt><dd>{{ user.username }}</dd>
+      <dt>Peran</dt><dd>{{ user.role }}</dd>
+      <dt>Rumah sakit</dt><dd>{{ user.hospital.name }}</dd>
+      <dt>Dibuat</dt><dd>{{ user.created_at|waktu }}</dd>
+    </dl>
+    <p class="catatan">Peran hanya bisa diubah admin.</p>
+  </section>
+</div>
+{% endblock %}

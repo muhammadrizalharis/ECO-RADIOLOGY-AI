@@ -1,0 +1,41 @@
+{% extends "dasar.html" %}
+{% block judul %}Dasbor{% endblock %}
+{% block isi %}
+<h1>Halo, {{ user.name }}</h1>
+<p class="anak-judul">{{ user.hospital.name }}, {{ user.hospital.city }}</p>
+<ul class="angka">
+  {% for nama, jumlah, alamat in numbers %}
+  <li><a href="{{ alamat }}"><strong>{{ jumlah }}</strong> {{ nama }}</a></li>
+  {% endfor %}
+</ul>
+{% if user.role == "admin" %}
+<section class="kartu">
+  <h2>Tugas admin</h2>
+  <p>Admin mengelola rumah sakit dan akun. Admin tidak bisa membuka citra atau bacaan, termasuk milik rumah sakitnya sendiri.</p>
+  <p class="deret"><a class="tombol" href="/kelola/pengguna">Tambah pengguna</a> <a class="tombol tipis" href="/kelola/audit">Lihat audit</a></p>
+</section>
+{% else %}
+<div class="dua">
+  <section class="kartu">
+    <h2>Menunggu bacaan</h2>
+    <ul class="daftar">
+      {% for exam in waiting %}
+      <li><a href="/pemeriksaan/{{ exam.id }}"><b>#{{ exam.id }} {{ exam.patient_name }}</b></a>
+        <small>{{ bagian_tubuh[exam.anatomy].name }} · {{ exam.created_at|waktu }}</small></li>
+      {% else %}<li class="kosong">Semua pemeriksaan sudah dibaca.</li>{% endfor %}
+    </ul>
+    {% if user.role == "petugas" %}<a class="tombol" href="/pemeriksaan/baru">Buat pemeriksaan</a>{% endif %}
+  </section>
+  <section class="kartu">
+    <h2>Dibuka rumah sakit lain</h2>
+    <ul class="daftar">
+      {% for visit in visits %}
+      <li><b>{{ visit.hospital.name }}</b> {{ visit.action }} <a href="/pemeriksaan/{{ visit.exam_id }}">#{{ visit.exam_id }}</a>
+        <small>{{ visit.user.name }} · {{ visit.at|waktu }}</small></li>
+      {% else %}<li class="kosong">Belum ada rumah sakit lain yang membuka pemeriksaan Anda.</li>{% endfor %}
+    </ul>
+    <a class="tombol tipis" href="/pindai">Pindai kode pasien</a>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

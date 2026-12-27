@@ -1,0 +1,84 @@
+{# Potongan yang dipakai beberapa halaman. #}
+{% macro ikon(nama) %}
+{% set garis = {
+  "rumah": "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+  "citra": "M4 4h16v16H4zM12 7a4 5 0 100 10 4 5 0 000-10zM12 8v8",
+  "qr": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 20h1M20 14h-1",
+  "kirim": "M20 4L10 14M20 4l-6 16-4-6-6-4z",
+  "gedung": "M5 20V5h10v15M15 10h4v10M3 20h18M8 9h4M10 7v4M9 20v-4h2v4",
+  "orang": "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6M18 14c2 1 3 3 3 6",
+  "daftar": "M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1",
+  "gerigi": "M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.5 5.5l2 2M16.5 16.5l2 2M18.5 5.5l-2 2M7.5 16.5l-2 2",
+  "tanya": "M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 113.5 2.5c-.7.4-1 .8-1 1.700M12 17v.1",
+} %}
+<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ garis[nama] }}"/></svg>
+{% endmacro %}
+
+{% macro status(teks) %}<span class="status {{ teks|replace(' ', '-') }}">{{ teks }}</span>{% endmacro %}
+
+{% macro galat() %}<p class="galat" role="alert" hidden></p>{% endmacro %}
+
+{% macro info(exam) %}
+<dl class="info">
+  <dt>Pasien</dt><dd>{{ exam.patient_name }}, {{ exam.patient_age }} tahun <small>(karangan)</small></dd>
+  <dt>Pemeriksaan</dt><dd>{{ bagian_tubuh[exam.anatomy].name }}</dd>
+  <dt>RS asal</dt><dd>{{ exam.hospital.name }}, {{ exam.hospital.city }}</dd>
+  <dt>Dibuat</dt><dd>{{ exam.created_at|waktu }}</dd>
+  <dt>Keterangan</dt><dd>{{ exam.note or "Tidak ada" }}</dd>
+</dl>
+{% endmacro %}
+
+{% macro bacaan(exam) %}
+{% for reading in exam.readings %}
+{% if loop.index == 2 %}<details><summary>Bacaan sebelumnya ({{ loop.length - 1 }})</summary>{% endif %}
+<article class="bacaan">
+  <h3>Temuan</h3><p>{{ reading.findings }}</p>
+  <h3>Kesan</h3><p>{{ reading.impression }}</p>
+  <small>{{ reading.doctor.name }} · {{ reading.created_at|waktu }}</small>
+</article>
+{% if loop.last and loop.length > 1 %}</details>{% endif %}
+{% else %}
+<p class="kosong">Belum ada bacaan dokter.</p>
+{% endfor %}
+{% endmacro %}
+
+{% macro penampil(exam, source) %}
+{% set jenis = bagian_tubuh[exam.anatomy] %}
+<section class="penampil" data-sumber="{{ source }}" data-piksel="{{ jenis.pixel_mm }}" aria-labelledby="judul-citra">
+  <h2 id="judul-citra">{{ jenis.name }}</h2>
+  <div class="panggung">
+    <canvas tabindex="0" role="img" aria-label="Irisan citra buatan" aria-describedby="petunjuk"></canvas>
+    <p class="memuat" role="status">Memuat citra…</p>
+  </div>
+  <p class="bacaan-alat"><output name="posisi" aria-live="polite"></output> <output name="nilai"></output>
+    <output name="jarak" aria-live="polite"></output></p>
+  <fieldset>
+    <legend>Geser pada citra untuk</legend>
+    {% for nilai, nama in [("irisan", "Ganti irisan"), ("jendela", "Atur jendela"), ("geser", "Geser"), ("ukur", "Ukur jarak")] %}
+    <label class="pilihan"><input type="radio" name="mode" value="{{ nilai }}" {{ "checked" if loop.first }}> {{ nama }}</label>
+    {% endfor %}
+  </fieldset>
+  <div class="penggeser">
+    <label>Irisan <input type="range" name="irisan" min="1" max="16" value="8"></label>
+    <label>Perbesar <input type="range" name="zoom" min="1" max="6" step="0.1" value="1"></label>
+    <label>Level <input type="range" name="level" min="-600" max="800" value="{{ jenis.window[0] }}"></label>
+    <label>Window <input type="range" name="window" min="10" max="2000" value="{{ jenis.window[1] }}"></label>
+  </div>
+  <p class="deret">
+    {% for nama, level, lebar in [("Otak", 40, 90), ("Jaringan lunak", 40, 350), ("Tulang", 500, 1800)] %}
+    <button type="button" class="tipis" data-jendela="{{ level }} {{ lebar }}">{{ nama }}</button>
+    {% endfor %}
+    <button type="button" class="tipis" data-ulang>Kembalikan</button>
+  </p>
+  <p class="deret">
+    <label class="pilihan"><input type="checkbox" name="penanda"> Penanda bantu</label>
+    <label class="pilihan"><input type="checkbox" name="kunci" {{ "disabled" if not exam.readings }}> Letak lesi sebenarnya</label>
+  </p>
+  <p class="catatan">Penanda bantu hanya mencari gumpalan yang lebih terang atau lebih gelap. Ini bukan pembelajaran mesin
+    dan bukan diagnosis. Letak lesi sebenarnya baru bisa dibuka setelah ada bacaan dokter.</p>
+  <details id="petunjuk"><summary>Pakai papan ketik</summary>
+    Pilih citranya dengan Tab, lalu: ↑ ↓ ganti irisan, ← → level, [ ] window, + − perbesar, U mulai atau berhenti mengukur,
+    0 kembalikan. Saat mengukur, panah memindahkan titik (dengan Shift 10 piksel) dan Enter menaruhnya.
+  </details>
+</section>
+{% endmacro %}

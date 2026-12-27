@@ -1,0 +1,24 @@
+{% extends "dasar.html" %}
+{% block judul %}Rumah sakit{% endblock %}
+{% block isi %}
+<h1>Rumah sakit</h1>
+<form class="kartu saring" method="post" data-api="/api/manage/hospitals">
+  {{ alat.galat() }}
+  <label>Nama (karangan) <input name="name" required maxlength="60" placeholder="RS Karangan Melati"></label>
+  <label>Kota (karangan) <input name="city" required maxlength="60"></label>
+  <button type="submit">Tambah rumah sakit</button>
+</form>
+<ul class="kisi">
+  {% for hospital in hospitals %}
+  <li class="kartu">
+    <form method="post" data-api="/api/manage/hospitals/{{ hospital.id }}" data-metode="PUT">
+      {{ alat.galat() }}
+      <label>Nama <input name="name" value="{{ hospital.name }}" required maxlength="60"></label>
+      <label>Kota <input name="city" value="{{ hospital.city }}" required maxlength="60"></label>
+      <label class="pilihan"><input type="checkbox" name="active" {{ "checked" if hospital.active }}> Aktif</label>
+      <button type="submit" class="tipis" aria-label="Simpan {{ hospital.name }}">Simpan</button>
+    </form></li>
+  {% endfor %}
+</ul>
+<p class="catatan">Menonaktifkan rumah sakit mengakhiri sesi semua akunnya, dan kartu yang diterbitkannya tidak bisa dibuka lagi.</p>
+{% endblock %}

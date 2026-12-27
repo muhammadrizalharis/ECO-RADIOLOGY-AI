@@ -1,0 +1,25 @@
+{% extends "dasar.html" %}
+{% block judul %}Bantuan{% endblock %}
+{% block isi %}
+<h1>Bantuan</h1>
+<section class="kartu">
+  <h2>Untuk apa aplikasi ini?</h2>
+  <p>Untuk belajar cara kerja rujukan citra antar rumah sakit: persetujuan pasien, kode QR, dan pencatatan akses. Citranya dibuat komputer dari elips dan derau. <b>Jangan memakainya untuk pasien sungguhan, dan jangan mengambil keputusan medis dari sini.</b></p>
+</section>
+<section class="kartu">
+  <h2>Siapa melakukan apa?</h2>
+  <dl class="info">
+    <dt>Petugas</dt><dd>Membuat pemeriksaan, membuat kartu pasien, dan mencabutnya.</dd>
+    <dt>Dokter</dt><dd>Menulis bacaan untuk pemeriksaan di rumah sakitnya.</dd>
+    <dt>Keduanya</dt><dd>Membuka pemeriksaan rumah sakit lain dengan kode kartu.</dd>
+    <dt>Admin</dt><dd>Mengelola rumah sakit, akun, dan audit. Tidak bisa membuka citra.</dd>
+  </dl>
+</section>
+<section class="kartu">
+  <h2>Pertanyaan yang sering muncul</h2>
+  <details><summary>Kartu pasien hilang, bagaimana?</summary><p>Petugas rumah sakit asal mencabut kartu itu di halaman pemeriksaan, lalu membuat yang baru. Kode lama tidak bisa ditampilkan ulang.</p></details>
+  <details><summary>Mengapa kode saya ditolak?</summary><p>Kodenya salah ketik, sudah dicabut, sudah lewat masa berlakunya, atau khusus untuk rumah sakit lain. Aplikasi sengaja tidak menyebut yang mana, supaya orang yang menebak tidak mendapat petunjuk.</p></details>
+  <details><summary>Apakah penanda bantu bisa dipercaya?</summary><p>Tidak untuk citra sungguhan. Penanda hanya memakai ambang terang-gelap. Pada citra buatan pun masih ada lesi yang terlewat dan tanda yang keliru. Angkanya ada di docs/PENANDA.md.</p></details>
+  <details><summary>Bisakah catatan akses dihapus?</summary><p>Tidak lewat aplikasi ini. Rumah sakit asal selalu bisa melihat siapa yang membuka pemeriksaannya.</p></details>
+</section>
+{% endblock %}

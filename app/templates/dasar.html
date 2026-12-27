@@ -1,0 +1,45 @@
+{% import "alat.html" as alat %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}{% endblock %} · ECO-RADIOLOGY</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/gaya.css">
+  <script type="module" src="/static/aplikasi.js"></script>
+  {% block skrip %}{% endblock %}
+</head>
+<body class="{{ 'berbingkai' if user else 'polos' }}">
+<a class="lompat" href="#isi">Lompat ke isi</a>
+{% if user %}
+<header class="samping">
+  <a class="merek" href="/"><img src="/static/logo.svg" alt="" width="44" height="40"> <b>ECO-RADIOLOGY</b></a>
+  <button class="tombol-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Menu utama">
+    {% set menu = [("/", "Dasbor", "rumah")] %}
+    {% if user.role == "admin" %}
+      {% set menu = menu + [("/kelola/rs", "Rumah sakit", "gedung"), ("/kelola/pengguna", "Pengguna", "orang"),
+                            ("/kelola/audit", "Audit", "daftar")] %}
+    {% else %}
+      {% set menu = menu + [("/pemeriksaan", "Pemeriksaan", "citra"), ("/pindai", "Pindai kode", "qr"),
+                            ("/rujukan", "Rujukan", "kirim")] %}
+    {% endif %}
+    {% for alamat, nama, ikon in menu + [("/akun", "Akun", "gerigi"), ("/bantuan", "Bantuan", "tanya")] %}
+    <a href="{{ alamat }}" {% if path == alamat or (alamat != "/" and path.startswith(alamat + "/")) %}aria-current="page"{% endif %}>
+      {{ alat.ikon(ikon) }} {{ nama }}</a>
+    {% endfor %}
+  </nav>
+  <div class="siapa">
+    <b>{{ user.name }}</b><br>{{ user.role }} · {{ user.hospital.name }}
+    <form method="post" data-api="/api/auth/logout" data-lanjut="/masuk"><button class="tipis" type="submit">Keluar</button></form>
+  </div>
+</header>
+{% endif %}
+<main id="isi">
+  <p class="peringatan"><b>Edisi belajar, bukan untuk pelayanan medis.</b> Semua citra, nama orang, dan rumah sakit di sini buatan.</p>
+  <noscript><p class="galat">Halaman ini butuh JavaScript untuk mengirim formulir dan menampilkan citra.</p></noscript>
+  {% block isi %}{% endblock %}
+</main>
+</body>
+</html>

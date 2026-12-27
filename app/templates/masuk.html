@@ -1,0 +1,24 @@
+{% extends "dasar.html" %}
+{% block judul %}Masuk{% endblock %}
+{% block isi %}
+<div class="masuk">
+  <section class="sambutan">
+    <img src="/static/logo.svg" alt="" width="88" height="80">
+    <h1>ECO-RADIOLOGY</h1>
+    <p>Rujukan citra antar rumah sakit dengan persetujuan pasien.</p>
+    <ol>
+      <li>RS asal membuat pemeriksaan dan menulis bacaan.</li>
+      <li>Pasien membawa kartu berkode QR yang masa berlakunya terbatas.</li>
+      <li>RS rujukan memindai kode itu, dan setiap aksesnya tercatat.</li>
+    </ol>
+  </section>
+  <form class="kartu" method="post" data-api="/api/auth/login" data-lanjut="/">
+    <h2>Masuk</h2>
+    {{ alat.galat() }}
+    <label>Nama pengguna <input name="username" autocomplete="username" autocapitalize="none" required maxlength="32"></label>
+    <label>Kata sandi <input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+    <button type="submit">Masuk</button>
+    <p class="catatan">Akun dibuat oleh admin. Tidak ada pendaftaran sendiri.</p>
+  </form>
+</div>
+{% endblock %}
